@@ -1,0 +1,297 @@
+<mujoco model="mini_mobile_arm">
+  <compiler angle="radian" coordinate="local" inertiafromgeom="true" meshdir="meshes" texturedir="textures"/>
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast"/>
+
+  <visual>
+    <global offwidth="1920" offheight="1080" azimuth="135" elevation="-28"/>
+    <quality shadowsize="4096" offsamples="8"/>
+    <headlight ambient="0.22 0.24 0.26" diffuse="0.34 0.34 0.34" specular="0.18 0.18 0.18"/>
+    <map znear="0.01"/>
+  </visual>
+
+  <default>
+    <joint damping="0.05" armature="0.002"/>
+    <geom condim="3" friction="0.8 0.01 0.001"/>
+    <default class="wheel">
+      <geom condim="3" friction="1.2 0.01 0.001"/>
+      <joint damping="0.01" armature="0.001"/>
+    </default>
+    <default class="caster">
+      <geom condim="1" friction="0.01 0.001 0.0001"/>
+    </default>
+    <default class="arm_joint">
+      <joint damping="0.18" armature="0.005"/>
+    </default>
+    <default class="finger_pad">
+      <geom condim="4" friction="1.8 0.02 0.002" solref="0.01 1" solimp="0.95 0.99 0.001"/>
+    </default>
+    <default class="grasp_object">
+      <geom condim="4" friction="1.2 0.01 0.002" solref="0.01 1" solimp="0.95 0.99 0.001"/>
+    </default>
+  </default>
+
+  <asset>
+    <texture name="skybox_tex" type="skybox" builtin="gradient" rgb1="0.88 0.92 0.97" rgb2="0.68 0.76 0.86" width="512" height="512"/>
+    <texture name="lab_desk_tex" type="2d" file="lab_desk_grid.png"/>
+    <texture name="carbon_tex" type="2d" file="carbon_fiber.png"/>
+    <texture name="battery_tex" type="2d" file="battery_3s_label.png"/>
+    <texture name="hazard_tex" type="2d" file="hazard_stripes.png"/>
+    <texture name="pad_home_tex" type="2d" file="pad_home.png"/>
+    <texture name="pad_blue_tex" type="2d" file="pad_blue.png"/>
+    <texture name="cube_red_tex" type="2d" file="cube_red_tex.png"/>
+    <texture name="cube_yellow_tex" type="2d" file="cube_yellow_tex.png"/>
+    <texture name="cyl_green_tex" type="2d" file="cyl_green_tex.png"/>
+
+    <material name="grid_mat" texture="lab_desk_tex" texrepeat="8 8" texuniform="true" reflectance="0.08" specular="0.15" shininess="0.25"/>
+    <material name="carbon_mat" texture="carbon_tex" texrepeat="3 3" specular="0.35" shininess="0.5"/>
+    <material name="battery_label_mat" texture="battery_tex" specular="0.2" shininess="0.3"/>
+    <material name="hazard_mat" texture="hazard_tex" texrepeat="2 1" specular="0.2" shininess="0.3"/>
+    <material name="home_pad_mat" texture="pad_home_tex" specular="0.08" shininess="0.15"/>
+    <material name="blue_pad_mat" texture="pad_blue_tex" specular="0.12" shininess="0.2"/>
+    <material name="red_label_mat" texture="cube_red_tex" specular="0.25" shininess="0.4"/>
+    <material name="yellow_label_mat" texture="cube_yellow_tex" specular="0.25" shininess="0.4"/>
+    <material name="green_label_mat" texture="cyl_green_tex" specular="0.25" shininess="0.4"/>
+
+    <material name="alu_silver_mat" rgba="0.72 0.75 0.79 1" specular="0.75" shininess="0.75"/>
+    <material name="alu_dark_mat" rgba="0.24 0.28 0.34 1" specular="0.55" shininess="0.65"/>
+    <material name="bumper_mat" rgba="0.16 0.19 0.24 1" specular="0.30" shininess="0.40"/>
+    <material name="brass_mat" rgba="0.82 0.66 0.28 1" specular="0.85" shininess="0.80"/>
+    <material name="wheel_mat" rgba="0.11 0.11 0.13 1" specular="0.08" shininess="0.15"/>
+    <material name="rim_mat" rgba="0.78 0.80 0.84 1" specular="0.85" shininess="0.80"/>
+    <material name="servo_mat" rgba="0.14 0.16 0.20 1" specular="0.25" shininess="0.35"/>
+    <material name="arm_mat" rgba="0.90 0.44 0.12 1" specular="0.55" shininess="0.65"/>
+    <material name="wrist_mat" rgba="0.28 0.32 0.38 1" specular="0.50" shininess="0.60"/>
+    <material name="finger_mat" rgba="0.14 0.62 0.56 1" specular="0.45" shininess="0.55"/>
+    <material name="silicone_mat" rgba="0.15 0.17 0.20 1" specular="0.05" shininess="0.10"/>
+    <material name="pcb_mat" rgba="0.08 0.22 0.46 1" specular="0.35" shininess="0.45"/>
+    <material name="battery_wrap_mat" rgba="0.14 0.36 0.72 1" specular="0.30" shininess="0.40"/>
+    <material name="estop_red_mat" rgba="0.86 0.14 0.14 1" specular="0.45" shininess="0.60"/>
+    <material name="estop_yellow_mat" rgba="0.94 0.74 0.12 1" specular="0.35" shininess="0.45"/>
+    <material name="led_cyan_mat" rgba="0.15 0.88 0.96 1" emission="0.65" specular="0.5" shininess="0.6"/>
+    <material name="wall_rail_mat" rgba="0.76 0.79 0.83 1" specular="0.65" shininess="0.70"/>
+    <material name="wall_corner_mat" rgba="0.20 0.23 0.27 1" specular="0.35" shininess="0.45"/>
+    <material name="red_mat" rgba="0.82 0.18 0.18 1" specular="0.30" shininess="0.45"/>
+    <material name="green_mat" rgba="0.16 0.64 0.32 1" specular="0.30" shininess="0.45"/>
+    <material name="yellow_mat" rgba="0.90 0.70 0.14 1" specular="0.30" shininess="0.45"/>
+    <material name="obstacle_mat" rgba="0.36 0.39 0.44 1" specular="0.28" shininess="0.38"/>
+
+    <mesh name="chassis_lower_mesh" file="chassis_lower.stl"/>
+    <mesh name="chassis_upper_mesh" file="chassis_upper.stl"/>
+    <mesh name="bumper_rear_mesh" file="chassis_bumper_rear.stl"/>
+    <mesh name="bumper_fl_mesh" file="chassis_bumper_front_left.stl"/>
+    <mesh name="bumper_fr_mesh" file="chassis_bumper_front_right.stl"/>
+    <mesh name="wheel_tire_mesh" file="wheel_tire.stl"/>
+    <mesh name="wheel_rim_mesh" file="wheel_rim.stl"/>
+    <mesh name="servo_sts3215_mesh" file="servo_sts3215.stl"/>
+    <mesh name="arm_upper_mesh" file="arm_link_upper.stl"/>
+    <mesh name="arm_forearm_mesh" file="arm_link_forearm.stl"/>
+    <mesh name="wrist_bracket_mesh" file="wrist_bracket.stl"/>
+    <mesh name="finger_left_mesh" file="gripper_finger_left.stl"/>
+    <mesh name="finger_right_mesh" file="gripper_finger_right.stl"/>
+    <mesh name="cube_chamfered_mesh" file="cube_chamfered.stl"/>
+    <mesh name="cylinder_canister_mesh" file="cylinder_canister.stl"/>
+    <mesh name="obstacle_crate_mesh" file="obstacle_crate.stl"/>
+  </asset>
+
+  <worldbody>
+    <!-- 3-point laboratory lighting -->
+    <light name="key_light" pos="1.2 -1.0 2.4" dir="-0.4 0.35 -0.85" diffuse="0.64 0.64 0.62" specular="0.35 0.35 0.35" directional="true" castshadow="true"/>
+    <light name="fill_light" pos="-1.4 1.2 1.8" dir="0.5 -0.45 -0.7" diffuse="0.25 0.28 0.32" specular="0.10 0.10 0.10" directional="true" castshadow="false"/>
+    <light name="rim_light" pos="-0.6 -1.5 1.5" dir="0.2 0.6 -0.6" diffuse="0.20 0.22 0.25" specular="0.20 0.20 0.20" directional="true" castshadow="false"/>
+
+    <!-- Preset showcase cameras -->
+    <camera name="overview_cam" pos="1.15 -0.85 0.82" xyaxes="0.59 0.81 0.0 -0.42 0.31 0.85" fovy="44"/>
+    <camera name="hero_closeup" pos="0.36 -0.28 0.25" xyaxes="0.61 0.79 0.0 -0.35 0.27 0.90" fovy="40"/>
+    <camera name="grasp_cam" pos="0.72 -0.46 0.42" xyaxes="0.55 0.83 0.0 -0.38 0.25 0.89" fovy="42"/>
+    <camera name="top_cam" pos="0.30 0.15 1.45" xyaxes="0 1 0 -1 0 0" fovy="45"/>
+
+    <geom name="floor" type="plane" size="1.5 1.5 0.05" material="grid_mat"/>
+
+    <!-- 2.4m x 2.4m arena boundary walls (collision preserved, hidden) -->
+    <geom name="wall_north" type="box" pos="1.22 0 0.08" size="0.02 1.24 0.08" rgba="0 0 0 0"/>
+    <geom name="wall_south" type="box" pos="-1.22 0 0.08" size="0.02 1.24 0.08" rgba="0 0 0 0"/>
+    <geom name="wall_east" type="box" pos="0 1.22 0.08" size="1.20 0.02 0.08" rgba="0 0 0 0"/>
+    <geom name="wall_west" type="box" pos="0 -1.22 0.08" size="1.20 0.02 0.08" rgba="0 0 0 0"/>
+
+    <!-- 2020 Aluminum extrusion arena frame (visual only) -->
+    <geom name="rail_n_bot" type="box" pos="1.21 0 0.015" size="0.010 1.22 0.010" material="wall_rail_mat" contype="0" conaffinity="0"/>
+    <geom name="rail_n_top" type="box" pos="1.21 0 0.105" size="0.010 1.22 0.010" material="wall_rail_mat" contype="0" conaffinity="0"/>
+    <geom name="rail_s_bot" type="box" pos="-1.21 0 0.015" size="0.010 1.22 0.010" material="wall_rail_mat" contype="0" conaffinity="0"/>
+    <geom name="rail_s_top" type="box" pos="-1.21 0 0.105" size="0.010 1.22 0.010" material="wall_rail_mat" contype="0" conaffinity="0"/>
+    <geom name="rail_e_bot" type="box" pos="0 1.21 0.015" size="1.20 0.010 0.010" material="wall_rail_mat" contype="0" conaffinity="0"/>
+    <geom name="rail_e_top" type="box" pos="0 1.21 0.105" size="1.20 0.010 0.010" material="wall_rail_mat" contype="0" conaffinity="0"/>
+    <geom name="rail_w_bot" type="box" pos="0 -1.21 0.015" size="1.20 0.010 0.010" material="wall_rail_mat" contype="0" conaffinity="0"/>
+    <geom name="rail_w_top" type="box" pos="0 -1.21 0.105" size="1.20 0.010 0.010" material="wall_rail_mat" contype="0" conaffinity="0"/>
+    <geom name="post_ne" type="box" pos="1.21 1.21 0.062" size="0.014 0.014 0.062" material="wall_corner_mat" contype="0" conaffinity="0"/>
+    <geom name="post_nw" type="box" pos="1.21 -1.21 0.062" size="0.014 0.014 0.062" material="wall_corner_mat" contype="0" conaffinity="0"/>
+    <geom name="post_se" type="box" pos="-1.21 1.21 0.062" size="0.014 0.014 0.062" material="wall_corner_mat" contype="0" conaffinity="0"/>
+    <geom name="post_sw" type="box" pos="-1.21 -1.21 0.062" size="0.014 0.014 0.062" material="wall_corner_mat" contype="0" conaffinity="0"/>
+
+    <!-- Visual target pads (no collision) -->
+    <geom name="home_pad" type="box" pos="0.0 0.0 0.001" size="0.10 0.10 0.001" material="home_pad_mat" contype="0" conaffinity="0"/>
+    <geom name="blue_pad" type="box" pos="0.10 0.45 0.001" size="0.10 0.10 0.001" material="blue_pad_mat" contype="0" conaffinity="0"/>
+
+    <!-- Static tall obstacle for ToF obstacle-stop testing (collision preserved in default group, hidden) -->
+    <geom name="obstacle_box" type="box" pos="0.95 0.0 0.07" size="0.05 0.10 0.07" rgba="0 0 0 0"/>
+    <geom name="obstacle_crate_vis" type="mesh" mesh="obstacle_crate_mesh" pos="0.95 0.0 0.07" material="obstacle_mat" contype="0" conaffinity="0"/>
+    <geom name="obstacle_hazard_strip_f" type="box" pos="0.903 0.0 0.095" size="0.001 0.088 0.014" material="hazard_mat" contype="0" conaffinity="0"/>
+    <geom name="obstacle_hazard_strip_b" type="box" pos="0.997 0.0 0.095" size="0.001 0.088 0.014" material="hazard_mat" contype="0" conaffinity="0"/>
+
+    <!-- Interactive graspable objects (collision & mass preserved, hidden, overlaid with chamfered meshes) -->
+    <body name="red_cube" pos="0.55 0.0 0.019">
+      <freejoint name="red_cube_joint"/>
+      <geom name="red_cube_geom" type="box" size="0.019 0.019 0.019" mass="0.04" rgba="0 0 0 0" class="grasp_object"/>
+      <geom name="red_cube_vis" type="mesh" mesh="cube_chamfered_mesh" material="red_mat" contype="0" conaffinity="0" mass="0"/>
+      <geom name="red_cube_cap" type="box" pos="0 0 0.0189" size="0.013 0.013 0.0004" material="red_label_mat" contype="0" conaffinity="0" mass="0"/>
+    </body>
+
+    <body name="green_cylinder" pos="0.35 0.40 0.022">
+      <freejoint name="green_cylinder_joint"/>
+      <geom name="green_cylinder_geom" type="cylinder" size="0.018 0.022" mass="0.04" rgba="0 0 0 0" class="grasp_object"/>
+      <geom name="green_cyl_vis" type="mesh" mesh="cylinder_canister_mesh" material="green_mat" contype="0" conaffinity="0" mass="0"/>
+      <geom name="green_cyl_cap" type="cylinder" pos="0 0 0.0219" size="0.011 0.0004" material="green_label_mat" contype="0" conaffinity="0" mass="0"/>
+    </body>
+
+    <body name="yellow_cube" pos="0.30 -0.35 0.019">
+      <freejoint name="yellow_cube_joint"/>
+      <geom name="yellow_cube_geom" type="box" size="0.019 0.019 0.019" mass="0.04" rgba="0 0 0 0" class="grasp_object"/>
+      <geom name="yellow_cube_vis" type="mesh" mesh="cube_chamfered_mesh" material="yellow_mat" contype="0" conaffinity="0" mass="0"/>
+      <geom name="yellow_cube_cap" type="box" pos="0 0 0.0189" size="0.013 0.013 0.0004" material="yellow_label_mat" contype="0" conaffinity="0" mass="0"/>
+    </body>
+
+    <!-- Mobile manipulator robot -->
+    <body name="base_link" pos="0 0 0.035">
+      <freejoint name="base_freejoint"/>
+      <!-- Preserved physics collision & inertia primitives (hidden) -->
+      <geom name="chassis_geom" type="box" pos="0 0 0.015" size="0.11 0.09 0.03" mass="1.1" rgba="0 0 0 0"/>
+      <geom name="battery_pack_geom" type="box" pos="-0.04 0 0.050" size="0.045 0.055 0.012" mass="0.25" rgba="0 0 0 0"/>
+
+      <!-- Detailed dual-deck CNC chassis & bumpers (visual only) -->
+      <geom name="vis_chassis_lower" type="mesh" mesh="chassis_lower_mesh" material="alu_dark_mat" contype="0" conaffinity="0" mass="0"/>
+      <geom name="vis_chassis_upper" type="mesh" mesh="chassis_upper_mesh" material="alu_silver_mat" contype="0" conaffinity="0" mass="0"/>
+      <geom name="vis_top_carbon" type="box" pos="-0.01 0 0.0435" size="0.072 0.058 0.001" material="carbon_mat" contype="0" conaffinity="0" mass="0"/>
+      <geom name="vis_bumper_rear" type="mesh" mesh="bumper_rear_mesh" material="bumper_mat" contype="0" conaffinity="0" mass="0"/>
+      <geom name="vis_bumper_fl" type="mesh" mesh="bumper_fl_mesh" material="bumper_mat" contype="0" conaffinity="0" mass="0"/>
+      <geom name="vis_bumper_fr" type="mesh" mesh="bumper_fr_mesh" material="bumper_mat" contype="0" conaffinity="0" mass="0"/>
+
+      <!-- 6 Brass standoffs between lower and upper decks -->
+      <geom name="standoff_fl" type="cylinder" pos="0.078 0.058 0.0155" size="0.0035 0.021" material="brass_mat" contype="0" conaffinity="0" mass="0"/>
+      <geom name="standoff_fr" type="cylinder" pos="0.078 -0.058 0.0155" size="0.0035 0.021" material="brass_mat" contype="0" conaffinity="0" mass="0"/>
+      <geom name="standoff_ml" type="cylinder" pos="0.0 0.068 0.0155" size="0.0035 0.021" material="brass_mat" contype="0" conaffinity="0" mass="0"/>
+      <geom name="standoff_mr" type="cylinder" pos="0.0 -0.068 0.0155" size="0.0035 0.021" material="brass_mat" contype="0" conaffinity="0" mass="0"/>
+      <geom name="standoff_rl" type="cylinder" pos="-0.082 0.058 0.0155" size="0.0035 0.021" material="brass_mat" contype="0" conaffinity="0" mass="0"/>
+      <geom name="standoff_rr" type="cylinder" pos="-0.082 -0.058 0.0155" size="0.0035 0.021" material="brass_mat" contype="0" conaffinity="0" mass="0"/>
+
+      <!-- 3S Li-ion Battery pack with crisp top label -->
+      <geom name="vis_battery_body" type="box" pos="-0.042 0 0.053" size="0.042 0.052 0.010" material="battery_wrap_mat" contype="0" conaffinity="0" mass="0"/>
+      <geom name="vis_battery_label" type="box" pos="-0.042 0 0.0635" size="0.036 0.046 0.0005" material="battery_label_mat" contype="0" conaffinity="0" mass="0"/>
+      <geom name="vis_battery_strap" type="box" pos="-0.042 0 0.054" size="0.008 0.054 0.0105" material="bumper_mat" contype="0" conaffinity="0" mass="0"/>
+
+      <!-- Internal PCB + ESP32-S3 controller shield -->
+      <geom name="vis_pcb_board" type="box" pos="0.015 0 0.006" size="0.046 0.042 0.002" material="pcb_mat" contype="0" conaffinity="0" mass="0"/>
+      <geom name="vis_esp32_shield" type="box" pos="0.032 0.010 0.010" size="0.012 0.012 0.0025" material="alu_silver_mat" contype="0" conaffinity="0" mass="0"/>
+      <geom name="vis_power_reg" type="box" pos="-0.012 -0.015 0.012" size="0.014 0.010 0.005" material="alu_dark_mat" contype="0" conaffinity="0" mass="0"/>
+
+      <!-- Rear E-Stop mushroom button -->
+      <geom name="vis_estop_base" type="box" pos="-0.085 -0.042 0.048" size="0.013 0.013 0.004" material="estop_yellow_mat" contype="0" conaffinity="0" mass="0"/>
+      <geom name="vis_estop_stem" type="cylinder" pos="-0.085 -0.042 0.055" size="0.005 0.004" material="alu_dark_mat" contype="0" conaffinity="0" mass="0"/>
+      <geom name="vis_estop_cap" type="cylinder" pos="-0.085 -0.042 0.061" size="0.011 0.004" material="estop_red_mat" contype="0" conaffinity="0" mass="0"/>
+
+      <!-- Front ToF sensor module (kept behind tof_site x=0.115 so raycast is never blocked) -->
+      <geom name="vis_tof_housing" type="box" pos="0.102 0 0.030" size="0.007 0.022 0.008" material="alu_dark_mat" contype="0" conaffinity="0" mass="0"/>
+      <geom name="vis_tof_lens_l" type="cylinder" pos="0.1095 0.009 0.030" euler="0 1.5707963 0" size="0.0042 0.001" material="bumper_mat" contype="0" conaffinity="0" mass="0"/>
+      <geom name="vis_tof_lens_r" type="cylinder" pos="0.1095 -0.009 0.030" euler="0 1.5707963 0" size="0.0042 0.001" material="bumper_mat" contype="0" conaffinity="0" mass="0"/>
+      <geom name="vis_led_strip" type="box" pos="0.106 0 0.016" size="0.002 0.032 0.002" material="led_cyan_mat" contype="0" conaffinity="0" mass="0"/>
+
+      <!-- Front ToF rangefinder site (points along +X at world z=0.065m, above 3.8cm cubes) -->
+      <site name="tof_site" pos="0.115 0 0.030" euler="0 1.5707963 0" size="0.005" rgba="0 1 0 0.6"/>
+
+      <!-- Support casters (collision preserved + metallic fork bracket) -->
+      <geom name="front_caster" type="sphere" pos="0.095 0 -0.020" size="0.015" mass="0.03" material="alu_silver_mat" class="caster"/>
+      <geom name="rear_caster" type="sphere" pos="-0.095 0 -0.020" size="0.015" mass="0.03" material="alu_silver_mat" class="caster"/>
+      <geom name="vis_caster_f_fork" type="cylinder" pos="0.095 0 -0.013" size="0.013 0.004" material="alu_dark_mat" contype="0" conaffinity="0" mass="0"/>
+      <geom name="vis_caster_r_fork" type="cylinder" pos="-0.095 0 -0.013" size="0.013 0.004" material="alu_dark_mat" contype="0" conaffinity="0" mass="0"/>
+
+      <!-- Left & Right drive wheels (collision cylinder hidden, overlaid with tire + 5-spoke rim) -->
+      <body name="left_wheel" pos="0 0.105 0">
+        <joint name="left_wheel_joint" type="hinge" axis="0 1 0" class="wheel"/>
+        <geom name="left_wheel_geom" type="cylinder" euler="1.5707963 0 0" size="0.035 0.010" mass="0.08" rgba="0 0 0 0" class="wheel"/>
+        <geom name="vis_left_tire" type="mesh" mesh="wheel_tire_mesh" material="wheel_mat" contype="0" conaffinity="0" mass="0"/>
+        <geom name="vis_left_rim" type="mesh" mesh="wheel_rim_mesh" material="rim_mat" contype="0" conaffinity="0" mass="0"/>
+        <geom name="vis_left_cap" type="cylinder" pos="0 0.0105 0" euler="1.5707963 0 0" size="0.006 0.001" material="arm_mat" contype="0" conaffinity="0" mass="0"/>
+      </body>
+      <body name="right_wheel" pos="0 -0.105 0">
+        <joint name="right_wheel_joint" type="hinge" axis="0 1 0" class="wheel"/>
+        <geom name="right_wheel_geom" type="cylinder" euler="1.5707963 0 0" size="0.035 0.010" mass="0.08" rgba="0 0 0 0" class="wheel"/>
+        <geom name="vis_right_tire" type="mesh" mesh="wheel_tire_mesh" material="wheel_mat" contype="0" conaffinity="0" mass="0"/>
+        <geom name="vis_right_rim" type="mesh" mesh="wheel_rim_mesh" material="rim_mat" contype="0" conaffinity="0" mass="0"/>
+        <geom name="vis_right_cap" type="cylinder" pos="0 -0.0105 0" euler="1.5707963 0 0" size="0.006 0.001" material="arm_mat" contype="0" conaffinity="0" mass="0"/>
+      </body>
+
+      <!-- 4-DOF Serial Bus Servo Arm -->
+      <body name="arm_base" pos="0.04 0 0.045">
+        <joint name="arm_yaw_joint" type="hinge" axis="0 0 1" range="-2.61799 2.61799" class="arm_joint"/>
+        <geom name="arm_turret" type="cylinder" pos="0 0 0.012" size="0.028 0.012" mass="0.05" material="alu_dark_mat" contype="0" conaffinity="0"/>
+        <geom name="vis_turret_ring" type="cylinder" pos="0 0 0.025" size="0.024 0.003" material="alu_silver_mat" contype="0" conaffinity="0" mass="0"/>
+        <geom name="vis_j1_servo" type="mesh" mesh="servo_sts3215_mesh" pos="0 0 0.045" material="servo_mat" contype="0" conaffinity="0" mass="0"/>
+
+        <body name="shoulder_link" pos="0 0 0.045">
+          <joint name="arm_shoulder_joint" type="hinge" axis="0 1 0" range="-1.74533 1.74533" class="arm_joint"/>
+          <geom name="upper_arm_geom" type="capsule" fromto="0 0 0 0 0 0.120" size="0.013" mass="0.06" rgba="0 0 0 0" contype="0" conaffinity="0"/>
+          <geom name="vis_upper_arm" type="mesh" mesh="arm_upper_mesh" material="arm_mat" contype="0" conaffinity="0" mass="0"/>
+          <geom name="vis_j2_cap_l" type="cylinder" pos="0 0.0185 0" euler="1.5707963 0 0" size="0.009 0.0015" material="alu_silver_mat" contype="0" conaffinity="0" mass="0"/>
+          <geom name="vis_j2_cap_r" type="cylinder" pos="0 -0.0185 0" euler="1.5707963 0 0" size="0.009 0.0015" material="alu_silver_mat" contype="0" conaffinity="0" mass="0"/>
+
+          <body name="elbow_link" pos="0 0 0.120">
+            <joint name="arm_elbow_joint" type="hinge" axis="0 1 0" range="-2.35619 2.35619" class="arm_joint"/>
+            <geom name="forearm_geom" type="capsule" fromto="0 0 0 0 0 0.110" size="0.011" mass="0.05" rgba="0 0 0 0" contype="0" conaffinity="0"/>
+            <geom name="vis_j3_servo" type="mesh" mesh="servo_sts3215_mesh" material="servo_mat" contype="0" conaffinity="0" mass="0"/>
+            <geom name="vis_forearm" type="mesh" mesh="arm_forearm_mesh" material="arm_mat" contype="0" conaffinity="0" mass="0"/>
+            <geom name="vis_j3_cap_l" type="cylinder" pos="0 0.0185 0" euler="1.5707963 0 0" size="0.0085 0.0015" material="alu_silver_mat" contype="0" conaffinity="0" mass="0"/>
+            <geom name="vis_j3_cap_r" type="cylinder" pos="0 -0.0185 0" euler="1.5707963 0 0" size="0.0085 0.0015" material="alu_silver_mat" contype="0" conaffinity="0" mass="0"/>
+
+            <body name="wrist_link" pos="0 0 0.110">
+              <joint name="arm_wrist_pitch_joint" type="hinge" axis="0 1 0" range="-2.35619 2.35619" class="arm_joint"/>
+              <geom name="wrist_stem_geom" type="box" pos="0 0 0.022" size="0.012 0.026 0.022" mass="0.04" rgba="0 0 0 0" contype="0" conaffinity="0"/>
+              <geom name="vis_j4_servo" type="mesh" mesh="servo_sts3215_mesh" material="servo_mat" contype="0" conaffinity="0" mass="0"/>
+              <geom name="vis_wrist_bracket" type="mesh" mesh="wrist_bracket_mesh" material="wrist_mat" contype="0" conaffinity="0" mass="0"/>
+              <geom name="vis_gripper_rail" type="box" pos="0 0 0.046" size="0.006 0.036 0.003" material="alu_silver_mat" contype="0" conaffinity="0" mass="0"/>
+              <site name="tcp_site" pos="0 0 0.075" size="0.005" rgba="1 0 1 0.4"/>
+
+              <!-- Parallel 2-finger gripper (collision preserved, hidden; CNC visual fingers outside inner contact face) -->
+              <body name="left_finger" pos="0 0 0">
+                <joint name="left_finger_joint" type="slide" axis="0 1 0" range="0 0.032" damping="0.5"/>
+                <geom name="left_finger_geom" type="box" pos="0 0.004 0.065" size="0.010 0.004 0.016" mass="0.015" rgba="0 0 0 0" class="finger_pad"/>
+                <geom name="vis_left_finger" type="mesh" mesh="finger_left_mesh" material="finger_mat" contype="0" conaffinity="0" mass="0"/>
+                <geom name="vis_left_pad" type="box" pos="0 0.0005 0.067" size="0.0085 0.0005 0.011" material="silicone_mat" contype="0" conaffinity="0" mass="0"/>
+              </body>
+              <body name="right_finger" pos="0 0 0">
+                <joint name="right_finger_joint" type="slide" axis="0 -1 0" range="0 0.032" damping="0.5"/>
+                <geom name="right_finger_geom" type="box" pos="0 -0.004 0.065" size="0.010 0.004 0.016" mass="0.015" rgba="0 0 0 0" class="finger_pad"/>
+                <geom name="vis_right_finger" type="mesh" mesh="finger_right_mesh" material="finger_mat" contype="0" conaffinity="0" mass="0"/>
+                <geom name="vis_right_pad" type="box" pos="0 -0.0005 0.067" size="0.0085 0.0005 0.011" material="silicone_mat" contype="0" conaffinity="0" mass="0"/>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <velocity name="left_wheel_act" joint="left_wheel_joint" kv="0.4" ctrllimited="true" ctrlrange="-15 15" forcerange="-2.0 2.0"/>
+    <velocity name="right_wheel_act" joint="right_wheel_joint" kv="0.4" ctrllimited="true" ctrlrange="-15 15" forcerange="-2.0 2.0"/>
+
+    <position name="arm_yaw_act" joint="arm_yaw_joint" kp="20" kv="2.0" ctrllimited="true" ctrlrange="-2.61799 2.61799" forcerange="-3.0 3.0"/>
+    <position name="arm_shoulder_act" joint="arm_shoulder_joint" kp="22" kv="2.2" ctrllimited="true" ctrlrange="-1.74533 1.74533" forcerange="-3.5 3.5"/>
+    <position name="arm_elbow_act" joint="arm_elbow_joint" kp="20" kv="2.0" ctrllimited="true" ctrlrange="-2.35619 2.35619" forcerange="-3.0 3.0"/>
+    <position name="arm_wrist_pitch_act" joint="arm_wrist_pitch_joint" kp="18" kv="1.8" ctrllimited="true" ctrlrange="-2.35619 2.35619" forcerange="-2.5 2.5"/>
+
+    <position name="left_finger_act" joint="left_finger_joint" kp="120" kv="6.0" ctrllimited="true" ctrlrange="0 0.032" forcerange="-8.0 8.0"/>
+    <position name="right_finger_act" joint="right_finger_joint" kp="120" kv="6.0" ctrllimited="true" ctrlrange="0 0.032" forcerange="-8.0 8.0"/>
+  </actuator>
+
+  <sensor>
+    <rangefinder name="front_tof" site="tof_site"/>
+  </sensor>
+</mujoco>

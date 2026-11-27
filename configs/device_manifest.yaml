@@ -1,0 +1,63 @@
+# MHS (Model Hardware Standard) 风格设备自描述硬件清单
+device:
+  name: "mini-mobile-arm-v1"
+  description: "千元级桌面迷你差速移动操作机器人（两轮差速底盘 + 4轴总线舵机臂 + 二指夹爪 + 3S锂电BMS）"
+  backend_default: "mujoco"
+
+chassis:
+  type: "differential_drive"
+  wheel_radius_m: 0.035
+  track_width_m: 0.21
+  footprint_m:
+    length: 0.22
+    width: 0.18
+  max_linear_speed_m_s: 0.35
+  max_angular_speed_deg_s: 90.0
+  max_single_move_m: 1.50
+  default_linear_speed_m_s: 0.22
+  default_angular_speed_deg_s: 60.0
+
+arm:
+  dof: 4
+  joints:
+    - name: "arm_yaw_joint"
+      label: "J1_底座旋转"
+      range_deg: [-150.0, 150.0]
+    - name: "arm_shoulder_joint"
+      label: "J2_肩部俯仰"
+      range_deg: [-100.0, 100.0]
+    - name: "arm_elbow_joint"
+      label: "J3_肘部俯仰"
+      range_deg: [-135.0, 135.0]
+    - name: "arm_wrist_pitch_joint"
+      label: "J4_腕部俯仰"
+      range_deg: [-135.0, 135.0]
+  geometry_m:
+    shoulder_offset_in_base: [0.04, 0.0, 0.090]
+    d1: 0.045
+    L2: 0.120
+    L3: 0.110
+    L4: 0.075
+  optimal_grasp_reach_m: [0.155, 0.235]
+
+gripper:
+  type: "parallel_2_finger"
+  opening_range_m: [0.0, 0.064]
+
+energy_bms:
+  chemistry: "3S Li-ion"
+  nominal_voltage_v: 11.1
+  voltage_range_v: [9.6, 12.6]
+  capacity_mah: 2200.0
+  capacity_wh: 24.42
+  internal_resistance_ohm: 0.12
+  logic_rail_power_w: 2.5
+  warning_soc_pct: 20.0
+  cutoff_soc_pct: 10.0
+  cutoff_voltage_v: 9.6
+
+safety:
+  front_tof_stop_m: 0.16
+  arm_overcurrent_a: 3.5
+  anti_tip_auto_stow: true
+  allow_motion_below_cutoff: false

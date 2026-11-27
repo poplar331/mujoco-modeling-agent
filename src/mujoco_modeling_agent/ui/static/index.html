@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MuJoCo Modeling Agent 控制台</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #171a23;
+      --surface-2: #1f2430;
+      --surface-hover: #272d3d;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #eef1f7;
+      --text-muted: #9aa4b8;
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.18);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.18);
+      --radius: 12px;
+      --font: "Microsoft YaHei UI", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 13px; overflow: hidden; }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand-icon {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: linear-gradient(135deg, #6366f1, #3b82f6);
+      display: grid; place-items: center; font-size: 15px; flex-shrink: 0;
+    }
+    .brand-title { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .mode-pill {
+      font-size: 11px; padding: 3px 8px; border-radius: 999px;
+      background: var(--accent-soft); color: #a5b4fc; border: 1px solid rgba(99,102,241,0.3);
+      white-space: nowrap;
+    }
+    .btn-exit {
+      background: transparent; color: var(--text-muted); border: 1px solid var(--border);
+      padding: 4px 9px; border-radius: 7px; cursor: pointer; font-size: 11px; font-family: inherit;
+      transition: all 0.15s;
+    }
+    .btn-exit:hover { background: var(--red-soft); color: #fca5a5; border-color: rgba(239,68,68,0.4); }
+
+    /* Telemetry Strip */
+    .telemetry {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 8px 12px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .t-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 8px;
+      min-width: 0;
+    }
+    .t-label { font-size: 10px; color: var(--text-muted); margin-bottom: 2px; }
+    .t-val { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .t-sub { font-size: 10px; color: var(--text-muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .status-ok { color: #4ade80; }
+    .status-warn { color: #fbbf24; }
+    .status-bad { color: #f87171; }
+
+    /* Control Deck */
+    .deck {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .deck-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-group { display: flex; gap: 4px; }
+    .tab-btn {
+      background: transparent; border: none; color: var(--text-muted);
+      padding: 4px 9px; border-radius: 6px; cursor: pointer; font-size: 11px; font-family: inherit;
+    }
+    .tab-btn.active { background: var(--surface-2); color: var(--text); font-weight: 600; }
+    .deck-toggle {
+      background: transparent; border: none; color: var(--text-muted);
+      cursor: pointer; font-size: 11px; font-family: inherit; padding: 3px 6px;
+    }
+    .deck-toggle:hover { color: var(--text); }
+    .deck-body { padding: 8px 12px; }
+    .deck-body.collapsed { display: none; }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .q-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      padding: 6px 6px; border-radius: 8px; cursor: pointer; font-size: 11px; font-family: inherit;
+      transition: background 0.12s, border-color 0.12s;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .q-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+    .q-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .q-btn.primary { background: var(--accent-soft); border-color: rgba(99,102,241,0.4); color: #c7d2fe; }
+    .q-btn.primary:hover { background: rgba(99,102,241,0.28); }
+    .q-btn.danger { background: var(--red-soft); border-color: rgba(239,68,68,0.45); color: #fecaca; font-weight: 600; }
+    .q-btn.danger:hover { background: rgba(239,68,68,0.3); }
+
+    .jog-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .jog-group { display: flex; gap: 4px; flex-wrap: wrap; }
+    .jog-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      padding: 5px 8px; border-radius: 7px; cursor: pointer; font-size: 11px; font-family: inherit;
+    }
+    .jog-btn:hover { background: var(--surface-hover); }
+    .jog-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ROS 2 panel */
+    .ros2-panel { font-size: 11px; max-height: 140px; overflow-y: auto; }
+    .ros2-meta { color: var(--text-muted); margin-bottom: 6px; }
+    .ros2-list { display: flex; flex-wrap: wrap; gap: 4px; }
+    .ros2-chip {
+      background: var(--surface-2); border: 1px solid var(--border);
+      padding: 2px 6px; border-radius: 5px; font-family: Consolas, monospace; font-size: 10px; color: #cbd5e1;
+    }
+
+    /* Chat */
+    .chat-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg {
+      max-width: 88%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 13px;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--accent);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg.bot {
+      align-self: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .msg.sys {
+      align-self: center;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      padding: 2px 8px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip {
+      background: var(--surface-2); border: 1px solid var(--border); color: #cbd5e1;
+      padding: 4px 8px; border-radius: 999px; font-size: 11px; cursor: pointer; font-family: inherit;
+    }
+    .chip:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+
+    /* Composer + Antigravity-style Model Switcher */
+    .composer-wrap {
+      position: relative;
+      padding: 8px 12px 12px;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .composer-box {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 8px 10px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .composer-box:focus-within { border-color: rgba(99, 102, 241, 0.7); }
+    #chatInput {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      resize: none;
+      min-height: 36px;
+      max-height: 96px;
+      line-height: 1.45;
+    }
+    .composer-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Model Selector Pill (Antigravity-style) */
+    .model-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+    .model-pill:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+    .model-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+    .model-dot.offline { background: var(--amber); }
+
+    .send-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 5px 14px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .send-btn:hover { background: #4f46e5; }
+    .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Floating Model Popover */
+    .model-popover {
+      position: absolute;
+      left: 12px;
+      bottom: 64px;
+      width: min(350px, calc(100vw - 24px));
+      background: #1b1f2b;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      padding: 8px;
+      z-index: 50;
+      display: none;
+    }
+    .model-popover.open { display: block; }
+    .pop-title { font-size: 11px; color: var(--text-muted); padding: 4px 8px 6px; font-weight: 600; }
+    .model-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .model-item:hover { background: var(--surface-hover); }
+    .model-item.active { background: var(--accent-soft); }
+    .model-item-main { min-width: 0; }
+    .model-item-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .model-name { font-size: 12.5px; font-weight: 600; color: var(--text); }
+    .badge {
+      font-size: 10px; padding: 1px 6px; border-radius: 999px;
+      background: rgba(255,255,255,0.08); color: #cbd5e1;
+    }
+    .badge.rec { background: var(--accent-soft); color: #a5b4fc; }
+    .badge.free { background: var(--green-soft); color: #86efac; }
+    .model-desc { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .model-check { color: #818cf8; font-weight: 700; font-size: 14px; flex-shrink: 0; }
+
+    .pop-custom {
+      display: flex;
+      gap: 6px;
+      padding: 8px 6px 4px;
+      margin-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+    .pop-custom input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 11.5px;
+      font-family: inherit;
+      outline: none;
+    }
+    .pop-custom button {
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .pop-custom button:hover { background: var(--surface-hover); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="brand">
+        <div class="brand-icon">🤖</div>
+        <div class="brand-title">MuJoCo Modeling Agent 控制台</div>
+      </div>
+      <div class="header-right">
+        <span id="modePill" class="mode-pill">加载中...</span>
+        <button id="exitBtn" class="btn-exit" title="关闭控制台并退出 MuJoCo 仿真">退出仿真</button>
+      </div>
+    </div>
+
+    <div class="telemetry">
+      <div class="t-card">
+        <div class="t-label">3S 电池</div>
+        <div id="telBat" class="t-val">--%</div>
+        <div id="telVolt" class="t-sub">-- V</div>
+      </div>
+      <div class="t-card">
+        <div class="t-label">前向测距</div>
+        <div id="telTof" class="t-val">-- m</div>
+        <div id="telObs" class="t-sub">正常</div>
+      </div>
+      <div class="t-card">
+        <div class="t-label">底盘位姿</div>
+        <div id="telPose" class="t-val">0.00, 0.00</div>
+        <div id="telHeld" class="t-sub">空爪</div>
+      </div>
+      <div class="t-card">
+        <div class="t-label">安全状态</div>
+        <div id="telSafe" class="t-val status-ok">正常</div>
+        <div id="telBusy" class="t-sub">待命</div>
+      </div>
+    </div>
+
+    <div class="deck">
+      <div class="deck-tabs">
+        <div class="tab-group">
+          <button class="tab-btn active" data-tab="ctrl">快捷与遥控</button>
+          <button class="tab-btn" data-tab="modeling">MuJoCo 建模</button>
+          <button id="ros2TabBtn" class="tab-btn" data-tab="ros2" style="display:none;">ROS 2 状态</button>
+        </div>
+        <button id="deckToggle" class="deck-toggle">收起 ▴</button>
+      </div>
+      <div id="deckBody" class="deck-body">
+        <div id="tabCtrl">
+          <div class="quick-grid">
+            <button class="q-btn primary" data-action="pick_red_to_blue">抓红块放蓝垫</button>
+            <button class="q-btn" data-action="scan">扫描桌面</button>
+            <button class="q-btn" data-action="stow">收臂</button>
+            <button class="q-btn" data-action="reset_scene">复位场景</button>
+            <button class="q-btn danger" data-action="estop">急停 E-STOP</button>
+            <button class="q-btn" data-action="reset_fault">解除故障</button>
+          </div>
+          <div class="jog-row">
+            <div class="jog-group">
+              <button class="jog-btn" data-action="jog_forward">↑ 前进</button>
+              <button class="jog-btn" data-action="jog_backward">↓ 后退</button>
+              <button class="jog-btn" data-action="jog_left">↺ 左转</button>
+              <button class="jog-btn" data-action="jog_right">↻ 右转</button>
+            </div>
+            <div class="jog-group">
+              <button class="jog-btn" data-action="gripper_open">张开夹爪</button>
+              <button class="jog-btn" data-action="gripper_close">闭合夹爪</button>
+            </div>
+          </div>
+        </div>
+        <div id="tabModeling" style="display:none;">
+          <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; margin-bottom:6px;">
+            <select id="modMode" style="background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:5px;font-size:11px;">
+              <option value="mesh">精细网格 (mesh)</option>
+              <option value="primitive">基础原语 (primitive)</option>
+            </select>
+            <select id="modKind" style="background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:5px;font-size:11px;">
+              <option value="graspable">可抓取物</option>
+              <option value="obstacle">障碍物</option>
+              <option value="pad">投放垫</option>
+            </select>
+            <select id="modShape" style="background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:5px;font-size:11px;">
+              <option value="chamfered_cube">倒角方块</option>
+              <option value="canister">工业料罐</option>
+              <option value="crate">工业障碍箱</option>
+              <option value="box">原语方块</option>
+              <option value="cylinder">原语圆柱</option>
+              <option value="sphere">原语球体</option>
+            </select>
+            <select id="modColor" style="background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:5px;font-size:11px;">
+              <option value="purple">紫色</option>
+              <option value="cyan">青色</option>
+              <option value="orange">橙色</option>
+              <option value="blue">蓝色</option>
+              <option value="red">红色</option>
+              <option value="green">绿色</option>
+              <option value="yellow">黄色</option>
+              <option value="gray">灰色</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center; margin-bottom:6px;">
+            <input id="modName" placeholder="名称 (如 custom_cube)" value="custom_cube" style="flex:1.4;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:5px 7px;font-size:11px;" />
+            <input id="modX" type="number" step="0.05" value="0.45" title="X坐标(m)" style="width:64px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:5px;font-size:11px;" />
+            <input id="modY" type="number" step="0.05" value="0.20" title="Y坐标(m)" style="width:64px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:5px;font-size:11px;" />
+            <button id="modAddBtn" class="q-btn primary" style="padding:5px 10px;">添加到 MuJoCo</button>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="jog-btn" data-tpl="sorting_station">模板: 分拣工位</button>
+            <button class="jog-btn" data-tpl="obstacle_course">模板: 避障通道</button>
+            <button class="jog-btn" data-tpl="default">清空/默认桌面</button>
+          </div>
+        </div>
+        <div id="tabRos2" class="ros2-panel" style="display:none;">
+          <div id="ros2Meta" class="ros2-meta">节点: --</div>
+          <div id="ros2Topics" class="ros2-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="chatArea" class="chat-area">
+      <div class="msg bot">
+        你好！我已经连上 MuJoCo 3D 机械臂。直接输入中文就能控制我，也可以点下方快捷例子试试：
+        <div class="chips">
+          <button class="chip" data-prompt="把红色方块抓起来放到蓝色垫子上，顺便告诉我还有多少电">抓红方块放蓝垫 + 查电量</button>
+          <button class="chip" data-prompt="往前走40厘米，左转90度，看看前面有什么">前进40cm并扫描</button>
+          <button class="chip" data-prompt="往前走1.2米">测试障碍物自动刹停</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="composer-wrap">
+      <div id="modelPopover" class="model-popover">
+        <div class="pop-title">选择对话模型</div>
+        <div id="modelList"></div>
+        <div class="pop-custom">
+          <input id="customModelInput" type="text" placeholder="自定义模型名 (如 qwen2.5:7b)" />
+          <button id="applyCustomModelBtn">应用</button>
+        </div>
+      </div>
+
+      <div class="composer-box">
+        <textarea id="chatInput" rows="1" placeholder="输入中文指令指挥机械臂… (Enter 发送，Shift+Enter 换行)"></textarea>
+        <div class="composer-footer">
+          <button id="modelPill" class="model-pill" type="button">
+            <span id="modelDot" class="model-dot"></span>
+            <span id="modelPillText">DeepSeek Chat</span>
+            <span>▴</span>
+          </button>
+          <button id="sendBtn" class="send-btn" type="button">发送</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MODEL_PRESETS = [
+      { id: "deepseek:deepseek-chat", provider: "deepseek", model: "deepseek-chat", name: "DeepSeek Chat", tags: ["默认", "云端"], desc: "中文多步工具调用（已配置）" },
+      { id: "deepseek:deepseek-reasoner", provider: "deepseek", model: "deepseek-reasoner", name: "DeepSeek Reasoner", tags: ["云端"], desc: "深度推理规划" },
+      { id: "offline:offline", provider: "offline", model: "offline", name: "离线规则模式", tags: ["免费", "断网"], desc: "固定句式，毫秒级本地响应" },
+      { id: "ollama:qwen2.5:7b", provider: "ollama", model: "qwen2.5:7b", name: "本地 Ollama", tags: ["本地"], desc: "接本机 Ollama 开源模型" },
+      { id: "openai:gpt-4o-mini", provider: "openai", model: "gpt-4o-mini", name: "OpenAI 兼容", tags: ["自定义"], desc: "使用 .env 中的 OpenAI 配置" },
+    ];
+
+    let currentProvider = "deepseek";
+    let currentModel = "deepseek-chat";
+    let activeTab = "ctrl";
+    let isBusy = false;
+    let shuttingDown = false;
+
+    const chatArea = document.getElementById("chatArea");
+    const chatInput = document.getElementById("chatInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const modelPill = document.getElementById("modelPill");
+    const modelPillText = document.getElementById("modelPillText");
+    const modelDot = document.getElementById("modelDot");
+    const modelPopover = document.getElementById("modelPopover");
+    const modelList = document.getElementById("modelList");
+    const customModelInput = document.getElementById("customModelInput");
+    const applyCustomModelBtn = document.getElementById("applyCustomModelBtn");
+
+    function appendMsg(kind, text) {
+      const div = document.createElement("div");
+      div.className = `msg ${kind}`;
+      div.textContent = text;
+      chatArea.appendChild(div);
+      chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    function setBusy(busy) {
+      isBusy = busy;
+      sendBtn.disabled = busy;
+      document.querySelectorAll(".q-btn, .jog-btn").forEach((b) => {
+        if (b.dataset.action !== "estop") b.disabled = busy;
+      });
+      document.getElementById("telBusy").textContent = busy ? "执行中..." : "待命";
+    }
+
+    function renderModelMenu() {
+      modelList.innerHTML = "";
+      MODEL_PRESETS.forEach((item) => {
+        const isActive = item.provider === currentProvider && (item.provider === "offline" || item.model === currentModel);
+        const row = document.createElement("div");
+        row.className = `model-item ${isActive ? "active" : ""}`;
+        const tagsHtml = item.tags.map((t) => {
+          const cls = t === "默认" ? "rec" : (t === "免费" || t === "断网" ? "free" : "");
+          return `<span class="badge ${cls}">${t}</span>`;
+        }).join("");
+        row.innerHTML = `
+          <div class="model-item-main">
+            <div class="model-item-top">
+              <span class="model-name">${item.name}</span>
+              ${tagsHtml}
+            </div>
+            <div class="model-desc">${item.desc}</div>
+          </div>
+          <div class="model-check">${isActive ? "✓" : ""}</div>
+        `;
+        row.onclick = () => switchModel(item.provider, item.provider === "offline" ? null : item.model);
+        modelList.appendChild(row);
+      });
+
+      const preset = MODEL_PRESETS.find((x) => x.provider === currentProvider && (x.provider === "offline" || x.model === currentModel));
+      modelPillText.textContent = preset ? preset.name : `${currentProvider} (${currentModel})`;
+      modelDot.className = `model-dot ${currentProvider === "offline" ? "offline" : ""}`;
+    }
+
+    async function switchModel(provider, model) {
+      modelPopover.classList.remove("open");
+      try {
+        const res = await fetch("/api/model", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ provider, model }),
+        });
+        const data = await res.json();
+        if (data.ok) {
+          currentProvider = data.provider;
+          currentModel = data.model;
+          renderModelMenu();
+          appendMsg("sys", data.message);
+        } else {
+          appendMsg("sys", data.message || "切换模型失败");
+        }
+      } catch (e) {
+        appendMsg("sys", `切换模型失败: ${e}`);
+      }
+    }
+
+    function updateTelemetry(data) {
+      if (!data || !data.state) return;
+      const st = data.state;
+      const en = st.energy;
+      const base = st.base;
+      const arm = st.arm;
+      const safe = st.safety;
+
+      document.getElementById("modePill").textContent = data.mode === "wsl-ros2" ? "Linux ROS 2 版" : "Windows 流畅版";
+
+      const batEl = document.getElementById("telBat");
+      batEl.textContent = `${en.soc_pct.toFixed(1)}%`;
+      batEl.className = `t-val ${en.soc_pct <= 10 ? "status-bad" : (en.soc_pct <= 20 ? "status-warn" : "status-ok")}`;
+      document.getElementById("telVolt").textContent = `${en.voltage_v.toFixed(2)}V · ${en.servo_temp_c.toFixed(0)}℃`;
+
+      const tofEl = document.getElementById("telTof");
+      tofEl.textContent = `${base.front_tof_m.toFixed(2)} m`;
+      tofEl.className = `t-val ${safe.obstacle_blocked ? "status-warn" : ""}`;
+      document.getElementById("telObs").textContent = safe.obstacle_blocked ? "前方有障碍" : "前方畅通";
+
+      document.getElementById("telPose").textContent = `${base.x_m.toFixed(2)}, ${base.y_m.toFixed(2)}`;
+      document.getElementById("telHeld").textContent = `${base.yaw_deg.toFixed(0)}° · ${arm.held_object || "空爪"}`;
+
+      const safeEl = document.getElementById("telSafe");
+      if (safe.estop_active) {
+        safeEl.textContent = "已急停";
+        safeEl.className = "t-val status-bad";
+      } else if (safe.bms_cutoff) {
+        safeEl.textContent = "低电保护";
+        safeEl.className = "t-val status-bad";
+      } else if (safe.obstacle_blocked) {
+        safeEl.textContent = "防撞限制";
+        safeEl.className = "t-val status-warn";
+      } else {
+        safeEl.textContent = "正常";
+        safeEl.className = "t-val status-ok";
+      }
+
+      if (data.provider) {
+        currentProvider = data.provider;
+        currentModel = data.model || data.provider;
+        renderModelMenu();
+      }
+
+      if (data.ros2 && data.ros2.enabled) {
+        document.getElementById("ros2TabBtn").style.display = "";
+        document.getElementById("ros2Meta").textContent = `节点: ${data.ros2.node_name} | 话题: ${(data.ros2.topics || []).length} | 服务: ${(data.ros2.services || []).length}`;
+        const listEl = document.getElementById("ros2Topics");
+        listEl.innerHTML = (data.ros2.topics || []).map((t) => `<span class="ros2-chip">${t.name}</span>`).join("");
+      }
+    }
+
+    async function pollState() {
+      if (shuttingDown) return;
+      try {
+        const res = await fetch("/api/state");
+        if (res.ok) {
+          const data = await res.json();
+          updateTelemetry(data);
+        }
+      } catch (_) {}
+    }
+
+    async function sendChat(textOverride) {
+      const text = (textOverride ?? chatInput.value).trim();
+      if (!text || isBusy) return;
+      if (!textOverride) {
+        chatInput.value = "";
+        chatInput.style.height = "36px";
+      }
+      appendMsg("user", text);
+      setBusy(true);
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text }),
+        });
+        const data = await res.json();
+        appendMsg("bot", data.reply || data.error || "完成");
+        if (data.state) updateTelemetry({ state: data.state, provider: data.provider, model: data.model, mode: document.getElementById("modePill").textContent.includes("ROS") ? "wsl-ros2" : "windows" });
+      } catch (e) {
+        appendMsg("sys", `请求失败: ${e}`);
+      } finally {
+        setBusy(false);
+        pollState();
+      }
+    }
+
+    async function runAction(action) {
+      if (isBusy && action !== "estop") return;
+      if (action !== "estop") setBusy(true);
+      try {
+        const res = await fetch("/api/action", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action }),
+        });
+        const data = await res.json();
+        if (data.message) appendMsg("sys", data.message);
+        if (data.state) pollState();
+      } catch (e) {
+        appendMsg("sys", `操作失败: ${e}`);
+      } finally {
+        if (action !== "estop") setBusy(false);
+      }
+    }
+
+    // Events
+    sendBtn.onclick = () => sendChat();
+    chatInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendChat();
+      }
+    });
+    chatInput.addEventListener("input", () => {
+      chatInput.style.height = "36px";
+      chatInput.style.height = Math.min(chatInput.scrollHeight, 96) + "px";
+    });
+
+    modelPill.onclick = (e) => {
+      e.stopPropagation();
+      modelPopover.classList.toggle("open");
+    };
+    document.addEventListener("click", (e) => {
+      if (!modelPopover.contains(e.target) && e.target !== modelPill) {
+        modelPopover.classList.remove("open");
+      }
+    });
+    applyCustomModelBtn.onclick = () => {
+      const val = customModelInput.value.trim();
+      if (!val) return;
+      const targetProvider = currentProvider === "offline" ? "ollama" : currentProvider;
+      switchModel(targetProvider, val);
+    };
+
+    document.querySelectorAll("[data-action]").forEach((btn) => {
+      btn.onclick = () => runAction(btn.dataset.action);
+    });
+    document.querySelectorAll(".chip[data-prompt]").forEach((chip) => {
+      chip.onclick = () => sendChat(chip.dataset.prompt);
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.onclick = () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        document.getElementById("tabCtrl").style.display = activeTab === "ctrl" ? "" : "none";
+        document.getElementById("tabModeling").style.display = activeTab === "modeling" ? "" : "none";
+        document.getElementById("tabRos2").style.display = activeTab === "ros2" ? "" : "none";
+      };
+    });
+
+    document.getElementById("modAddBtn").onclick = async () => {
+      const payload = {
+        name: document.getElementById("modName").value.trim() || `obj_${Date.now() % 10000}`,
+        modeling_mode: document.getElementById("modMode").value,
+        kind: document.getElementById("modKind").value,
+        shape: document.getElementById("modShape").value,
+        color: document.getElementById("modColor").value,
+        x_m: parseFloat(document.getElementById("modX").value || "0.45"),
+        y_m: parseFloat(document.getElementById("modY").value || "0.20"),
+      };
+      setBusy(true);
+      try {
+        const res = await fetch("/api/modeling/add", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        appendMsg("sys", data.message || data.error || "建模请求完成");
+      } catch (e) {
+        appendMsg("sys", `建模失败: ${e}`);
+      } finally {
+        setBusy(false);
+        pollState();
+      }
+    };
+
+    document.querySelectorAll("[data-tpl]").forEach((btn) => {
+      btn.onclick = async () => {
+        setBusy(true);
+        try {
+          const res = await fetch("/api/modeling/template", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ template_name: btn.dataset.tpl }),
+          });
+          const data = await res.json();
+          appendMsg("sys", data.message || data.error || "模板切换完成");
+        } catch (e) {
+          appendMsg("sys", `切换失败: ${e}`);
+        } finally {
+          setBusy(false);
+          pollState();
+        }
+      };
+    });
+
+    const deckBody = document.getElementById("deckBody");
+    const deckToggle = document.getElementById("deckToggle");
+    deckToggle.onclick = () => {
+      const collapsed = deckBody.classList.toggle("collapsed");
+      deckToggle.textContent = collapsed ? "展开 ▾" : "收起 ▴";
+    };
+
+    async function triggerShutdown() {
+      if (shuttingDown) return;
+      shuttingDown = true;
+      try {
+        await fetch("/api/shutdown", { method: "POST" });
+      } catch (_) {}
+      window.close();
+    }
+    document.getElementById("exitBtn").onclick = triggerShutdown;
+    window.addEventListener("pagehide", () => {
+      if (!shuttingDown) navigator.sendBeacon("/api/shutdown");
+    });
+
+    renderModelMenu();
+    pollState();
+    setInterval(pollState, 800);
+  </script>
+</body>
+</html>
